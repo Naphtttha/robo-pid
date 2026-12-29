@@ -130,6 +130,10 @@ Interface
     of measurement to be the same unit as the sample rate of current signal. This 
     value can be changed dynamically while the controller is running to adjust to 
     changes in the frequency of the input signal if necessary.
+    The timestep applies to the interval ending at the next PID evaluation:
+    the integral increment uses trapezoidal integration over that interval,
+    and the derivative increment compares slopes over the current and previous
+    intervals. The default timestep is 1.
 
    :param: time_inc
    :return: None

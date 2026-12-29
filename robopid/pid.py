@@ -34,6 +34,7 @@ class RoboPid(Object):
        self._pid_out_prev = 0
      
        self._delta_time = 1 # in whatever time unit signal is in !!!
+       self._delta_time_prev = self._delta_time
        
        self._setAllModesOff()
        self._mode_iterate = True # default summation by calling function
@@ -47,6 +48,7 @@ class RoboPid(Object):
          self._D = 0
          self._e_prev = 0 # previous error (t-1)
          self._e_prev_prev = 0 # prev-previous error (t-2)
+         self._delta_time_prev = self._delta_time
          self._pid_out = 0
          self._pid_out_prev = 0
          
@@ -66,6 +68,7 @@ class RoboPid(Object):
            self._e_prev_prev = 0 # prev-previous error (t-2)
            
            self._delta_time = 1 # in whatever time unit signal is in!!!
+           self._delta_time_prev = self._delta_time
            
            self._pid_out = 0
            self._pid_out_prev = 0
@@ -146,11 +149,14 @@ class RoboPid(Object):
         P = self._P
         
         # integral term
-        self._I = (e+self._e_prev)/2 #trapezoidal apx
+        self._I = self._delta_time * (e+self._e_prev)/2 #trapezoidal apx
         I = self._I
         
         # derivative term - time step integration version
-        self._D = (e - 2*self._e_prev + self._e_prev_prev)
+        # Increment of the backward-difference derivative. The previous
+        # interval may differ from the current interval.
+        self._D = ((e - self._e_prev) / self._delta_time
+                   - (self._e_prev - self._e_prev_prev) / self._delta_time_prev)
         D = self._D
            
         if self.inIntegrateMode():
@@ -163,6 +169,7 @@ class RoboPid(Object):
         #update t-1, t-2
         self._e_prev_prev = self._e_prev
         self._e_prev = e
+        self._delta_time_prev = self._delta_time
 
         return
     
